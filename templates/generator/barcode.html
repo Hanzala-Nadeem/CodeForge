@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Barcode generator{% endblock %}
+{% block content %}
+{% include "generator/_modes.html" %}
+<div class="workspace">
+  <form id="gen-form" class="panel-form" method="post" action="{% url 'barcode' %}"
+        data-preview-url="{% url 'preview' 'barcode' %}" novalidate>
+    {% csrf_token %}
+    <div class="form-alert" role="alert" data-error-for="__all__"{% if not form.non_field_errors %} hidden{% endif %}>{{ form.non_field_errors|join:" " }}</div>
+
+    <section class="step" aria-labelledby="step-format">
+      <h2 class="step-title" id="step-format"><span class="step-index">A</span>Format &amp; data</h2>
+      <fieldset class="segmented segmented--6">
+        <legend class="visually-hidden">Barcode format</legend>
+        {% for radio in form.symbology %}<label class="seg">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+      </fieldset>
+      <p class="field-error" id="err-symbology" data-error-for="symbology"{% if not form.symbology.errors %} hidden{% endif %}>{{ form.symbology.errors|join:" " }}</p>
+
+      {% for sym in symbologies %}
+      <p class="sym-info" data-sym="{{ sym.key }}">
+        {{ sym.summary }}
+        <span class="sym-example">Example <code>{{ sym.example }}</code>
+          <button type="button" class="link-btn js-only" data-example="{{ sym.example }}">Use example</button></span>
+      </p>
+      {% endfor %}
+
+      <div class="group group--always" data-group="data">
+        {% include "generator/_field.html" with field=form.data wide=True %}
+      </div>
+      <div class="sym-only" data-sym-only="code39">
+        {% include "generator/_check.html" with field=form.code39_checksum %}
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="step-style">
+      <h2 class="step-title" id="step-style"><span class="step-index">B</span>Appearance</h2>
+      <div class="grid-3">
+        {% include "generator/_field.html" with field=form.foreground %}
+        {% include "generator/_field.html" with field=form.background %}
+        {% include "generator/_field.html" with field=form.module_width hint="0.33 mm is the EAN nominal size." %}
+        {% include "generator/_field.html" with field=form.bar_height %}
+        {% include "generator/_field.html" with field=form.quiet_zone hint="Blank space either side; scanners need it." %}
+        {% include "generator/_field.html" with field=form.font_size %}
+      </div>
+      {% include "generator/_check.html" with field=form.show_text %}
+    </section>
+
+    <div class="form-actions noscript-only">
+      <button class="btn btn-primary" type="submit" name="action" value="preview">Generate preview</button>
+    </div>
+  </form>
+
+  <aside class="preview-panel" id="preview" aria-live="polite" aria-label="Preview and download">
+    {% include "generator/_preview.html" %}
+  </aside>
+</div>
+<dialog class="zoom" id="zoom" aria-label="Full-size preview">
+  <img alt="Full-size preview of the generated code">
+  <form method="dialog"><button class="btn" type="submit">Close</button></form>
+</dialog>
+<template id="empty-preview">{% include "generator/_empty.html" %}</template>
+{% endblock %}

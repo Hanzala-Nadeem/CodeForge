@@ -1,0 +1,7 @@
+<div class="modebar">
+  <nav class="modes" aria-label="Generator">
+    <a class="mode" href="{% url 'qr' %}"{% if mode == "qr" %} aria-current="page"{% endif %}><span class="mode-index mono">01</span>QR code</a>
+    <a class="mode" href="{% url 'barcode' %}"{% if mode == "barcode" %} aria-current="page"{% endif %}><span class="mode-index mono">02</span>Barcode</a>
+  </nav>
+  <p class="modebar-caption mono">{% if mode == "qr" %}URL · Text · Email · Phone · SMS · Wi-Fi{% else %}EAN-13 · EAN-8 · UPC-A · Code 128 · Code 39 · ITF{% endif %}</p>
+</div>

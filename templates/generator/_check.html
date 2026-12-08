@@ -1,0 +1,4 @@
+<div class="field field--check{% if field.errors %} has-error{% endif %}">
+  <label class="check-label">{{ field }}<span>{{ field.label }}</span></label>
+  <p class="field-error" id="err-{{ field.name }}" data-error-for="{{ field.name }}"{% if not field.errors %} hidden{% endif %}>{{ field.errors|join:" " }}</p>
+</div>

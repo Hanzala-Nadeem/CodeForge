@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}QR code generator{% endblock %}
+{% block content %}
+{% include "generator/_modes.html" %}
+<div class="workspace">
+  <form id="gen-form" class="panel-form" method="post" enctype="multipart/form-data"
+        action="{% url 'qr' %}" data-preview-url="{% url 'preview' 'qr' %}" data-content-field="content_type" novalidate>
+    {% csrf_token %}
+    <div class="form-alert" role="alert" data-error-for="__all__"{% if not form.non_field_errors %} hidden{% endif %}>{{ form.non_field_errors|join:" " }}</div>
+
+    <section class="step" aria-labelledby="step-content">
+      <h2 class="step-title" id="step-content"><span class="step-index">A</span>Content</h2>
+      <fieldset class="segmented segmented--6">
+        <legend class="visually-hidden">What to encode</legend>
+        {% for radio in form.content_type %}<label class="seg">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+      </fieldset>
+
+      <div class="group" data-group="url">
+        {% include "generator/_field.html" with field=form.url wide=True hint="Phones open this in the browser. https:// is added if you leave it out." %}
+      </div>
+      <div class="group" data-group="text">
+        {% include "generator/_field.html" with field=form.text wide=True %}
+      </div>
+      <div class="group grid-2" data-group="email">
+        {% include "generator/_field.html" with field=form.email_to %}
+        {% include "generator/_field.html" with field=form.email_subject %}
+        {% include "generator/_field.html" with field=form.email_body wide=True %}
+      </div>
+      <div class="group" data-group="phone">
+        {% include "generator/_field.html" with field=form.phone wide=True hint="Include the country code so it works from abroad." %}
+      </div>
+      <div class="group grid-2" data-group="sms">
+        {% include "generator/_field.html" with field=form.sms_number %}
+        {% include "generator/_field.html" with field=form.sms_message wide=True %}
+      </div>
+      <div class="group grid-2" data-group="wifi">
+        {% include "generator/_field.html" with field=form.wifi_ssid %}
+        {% include "generator/_field.html" with field=form.wifi_security %}
+        {% include "generator/_field.html" with field=form.wifi_password %}
+        {% include "generator/_check.html" with field=form.wifi_hidden %}
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="step-style">
+      <h2 class="step-title" id="step-style"><span class="step-index">B</span>Appearance</h2>
+      <div class="grid-3">
+        {% include "generator/_field.html" with field=form.foreground %}
+        {% include "generator/_field.html" with field=form.background %}
+        {% include "generator/_field.html" with field=form.error %}
+        {% include "generator/_field.html" with field=form.size %}
+        {% include "generator/_field.html" with field=form.border hint="4 is the standard." %}
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="step-logo">
+      <h2 class="step-title" id="step-logo"><span class="step-index">C</span>Logo <span class="step-optional">optional</span></h2>
+      <div class="grid-2">
+        {% include "generator/_field.html" with field=form.logo hint="Adding a logo sets error correction to H so the code still reads." %}
+        {% include "generator/_field.html" with field=form.logo_size %}
+      </div>
+    </section>
+
+    <div class="form-actions noscript-only">
+      <button class="btn btn-primary" type="submit" name="action" value="preview">Generate preview</button>
+    </div>
+  </form>
+
+  <aside class="preview-panel" id="preview" aria-live="polite" aria-label="Preview and download">
+    {% include "generator/_preview.html" %}
+  </aside>
+</div>
+<dialog class="zoom" id="zoom" aria-label="Full-size preview">
+  <img alt="Full-size preview of the generated code">
+  <form method="dialog"><button class="btn" type="submit">Close</button></form>
+</dialog>
+<template id="empty-preview">{% include "generator/_empty.html" %}</template>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% if result %}
+<div class="plate">
+  <div class="plate-head">
+    <span class="eyebrow">Preview</span>
+    <span class="check check--{{ result.check.status }}" title="{{ result.check.message }}">
+      <span class="check-dot" aria-hidden="true"></span>
+      {% if result.check.status == "passed" %}Decode check passed{% elif result.check.status == "failed" %}Decode check failed{% else %}Decode check unavailable{% endif %}
+    </span>
+  </div>
+
+  <figure class="specimen">
+    <span class="crop crop--tl" aria-hidden="true"></span><span class="crop crop--tr" aria-hidden="true"></span>
+    <span class="crop crop--bl" aria-hidden="true"></span><span class="crop crop--br" aria-hidden="true"></span>
+    <img src="{{ result.preview_data_uri }}" alt="Preview of the generated {% if mode == 'qr' %}QR code{% else %}barcode{% endif %}">
+  </figure>
+
+  <p class="check-message">{{ result.check.message }}
+    <button type="button" class="link-btn js-only" data-enlarge>View full size</button></p>
+
+  <dl class="facts">
+    {% for label, value in result.facts %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+  </dl>
+
+  {% if result.notes %}
+  <ul class="notes">{% for note in result.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if result.retail_notice %}
+  <p class="notice">This is a drawing of the number, not a registration. Retail EAN/UPC numbers are allocated by GS1; CodeForge does not issue or register product identifiers.</p>
+  {% endif %}
+
+  <div class="downloads" role="group" aria-label="Download">
+    <button class="btn btn-primary" type="submit" form="gen-form" name="download" value="png">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      PNG
+    </button>
+    <button class="btn" type="submit" form="gen-form" name="download" value="svg">SVG</button>
+    <button class="btn" type="submit" form="gen-form" name="download" value="pdf">PDF <span class="btn-sub">print</span></button>
+  </div>
+</div>
+{% else %}
+{% include "generator/_empty.html" %}
+{% endif %}

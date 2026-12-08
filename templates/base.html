@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CodeForge{% endblock %} · CodeForge</title>
+  <meta name="description" content="Generate QR codes and barcodes, check they decode, and download them as PNG, SVG or print-ready PDF.">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/workspace.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="{% url 'qr' %}" aria-label="CodeForge home">
+      {% include "generator/_mark.svg" %}
+      <span class="brand-name">CodeForge</span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a href="{% url 'qr' %}"{% if mode == "qr" %} aria-current="page"{% endif %}>QR code</a>
+      <a href="{% url 'barcode' %}"{% if mode == "barcode" %} aria-current="page"{% endif %}>Barcode</a>
+      <a href="{% url 'about' %}"{% if mode == "about" %} aria-current="page"{% endif %}>How it works</a>
+    </nav>
+    <p class="topbar-meta"><span class="dot" aria-hidden="true"></span>Generated in memory · nothing stored</p>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>CodeForge builds every code on request and discards it after the response. Uploaded logos are never saved.</p>
+    <p class="mono">Django · Segno · python-barcode · Pillow · ZXing-C++</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block content %}
+<article class="prose">
+  <p class="eyebrow">How it works</p>
+  <h1>A small tool that checks its own work</h1>
+  <p class="lede">CodeForge turns what you type into a QR code or barcode, reads the result back with a scanner library, and only then offers it for download as PNG, SVG or a print-ready PDF.</p>
+
+  <section>
+    <h2><span class="mono">01</span> From input to image</h2>
+    <ol>
+      <li><strong>Validate.</strong> Each content type has its own rules: web addresses must be http or https, Wi-Fi passwords must fit the security type, EAN and UPC check digits must be correct.</li>
+      <li><strong>Encode.</strong> The input becomes the exact text a phone expects, such as <code>mailto:</code>, <code>tel:</code> or <code>WIFI:T:WPA;S:Home;P:secret;;</code>.</li>
+      <li><strong>Render.</strong> Segno builds the QR matrix and python-barcode draws the bars. Pillow places logos and writes the PDF.</li>
+      <li><strong>Check.</strong> ZXing-C++, an open-source barcode reader, decodes the image. The result must match the input exactly.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="mono">02</span> Guardrails</h2>
+    <ul>
+      <li>The code colour must be darker than the background, with at least 4:1 contrast. Inverted codes are refused because many scanners can't read them.</li>
+      <li>A logo can cover at most 20% of the code's width, and adding one raises error correction to level H (about 30% recoverable).</li>
+      <li>Logos must be real PNG or JPEG files, which Pillow checks from their contents, not their names. SVG uploads are refused.</li>
+      <li>QR modules are always a whole number of pixels, so the output size is the closest match to the size you asked for, never a blurred resize.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="mono">03</span> Retail barcodes</h2>
+    <p>CodeForge can draw any valid EAN-13, EAN-8 or UPC-A number, but drawing a number does not register it. Numbers used on products sold in shops are allocated to companies by GS1. CodeForge does not issue or register product identifiers.</p>
+  </section>
+
+  <section>
+    <h2><span class="mono">04</span> Limits</h2>
+    <ul>
+      <li>The decode check is a software read of a clean digital image. It is not a guarantee for every phone camera, printer or lighting condition. Test printed codes with a real device before printing in bulk.</li>
+      <li>UPC-E is not offered: the barcode library used here has no UPC-E encoder.</li>
+      <li>Nothing is stored. There are no accounts and no history, and a code can't be edited after you download it.</li>
+    </ul>
+  </section>
+</article>
+{% endblock %}

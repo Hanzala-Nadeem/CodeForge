@@ -1,0 +1,12 @@
+<div class="field{% if field.errors %} has-error{% endif %}{% if wide %} field--wide{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {% if field.widget_type == "color" or field.name == "foreground" or field.name == "background" %}
+    <div class="color-input">{{ field }}<output class="mono" data-color-for="{{ field.id_for_label }}">{{ field.value|default:"" }}</output></div>
+  {% elif field.name == "logo_size" %}
+    <div class="range-input">{{ field }}<output class="mono" data-range-for="{{ field.id_for_label }}">{{ field.value|default:"18" }}%</output></div>
+  {% else %}
+    {{ field }}
+  {% endif %}
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+  <p class="field-error" id="err-{{ field.name }}" data-error-for="{{ field.name }}"{% if not field.errors %} hidden{% endif %}>{{ field.errors|join:" " }}</p>
+</div>
